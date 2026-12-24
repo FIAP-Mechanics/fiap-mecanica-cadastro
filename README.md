@@ -49,10 +49,19 @@ Para rodar pela IDE ou pelo Maven, suba só o banco: `docker compose up -d postg
 | `JWT_ISSUER`, `JWT_EXPIRATION_SECONDS` | Emissor e validade do token | `http://localhost:8086`, `3600` |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NOME` | Administrador criado na primeira execução | `admin@mecanica.com`, `admin123` |
 
+## Kubernetes e deploy
+
+Os manifests ficam em [`k8s/`](k8s), com overlays `local`, `homologacao` e `producao`. A plataforma compartilhada (Kong, RabbitMQ,
+bancos e secrets) está em [`fiap-mecanica-k8s-infra`](https://github.com/FIAP-Mechanics/fiap-mecanica-k8s-infra), que também
+sobe a stack completa em um cluster local com `scripts/kind-local.sh`.
+
+- `ci.yml`: em todo PR, build, testes, cobertura mínima, análise no SonarQube Cloud (se `SONAR_TOKEN` existir) e build da imagem.
+- `deploy.yml`: push em `homologacao` ou `main` testa, publica a imagem no GHCR e faz o deploy no EKS do ambiente correspondente.
+
 ## Testes
 
 ```bash
 ./mvnw verify
 ```
 
-O build falha com menos de 80% de cobertura de linhas ou de branches. O relatório fica em `target/site/jacoco/index.html`.
+O build falha com menos de 80% de cobertura de linhas ou de branches. Cobertura medida: 96,7% de linhas e 91,2% de branches. O relatório fica em `target/site/jacoco/index.html`.

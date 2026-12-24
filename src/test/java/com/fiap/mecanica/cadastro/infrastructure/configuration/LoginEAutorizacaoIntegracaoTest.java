@@ -50,6 +50,17 @@ class LoginEAutorizacaoIntegracaoTest {
     }
 
     @Test
+    void deveResponderComErroDoClienteQuandoARequisicaoForInvalida() throws Exception {
+        String admin = login("admin@mecanica.com", "admin123");
+
+        mockMvc.perform(get("/rota-inexistente").header("Authorization", "Bearer " + admin))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/veiculos/abc")).andExpect(status().isBadRequest());
+        mockMvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON).content("{"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void naoDevePermitirQueOutrosPerfisAcessemFuncionarios() throws Exception {
         String corpo = NOVO_FUNCIONARIO.formatted("invasor@mecanica.com", "senha123", "ADMIN");
 

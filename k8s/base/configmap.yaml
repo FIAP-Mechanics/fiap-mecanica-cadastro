@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cadastro-config
+  labels:
+    app.kubernetes.io/name: cadastro
+    app.kubernetes.io/part-of: oficina-mecanica
+data:
+  SERVER_PORT: "8081"
+  MANAGEMENT_ENDPOINT_HEALTH_GROUP_READINESS_INCLUDE: readinessState,db
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-mecanica:5432/mecanica_cadastro
+  JWT_EXPIRATION_SECONDS: "3600"
+  ADMIN_NOME: Administrador Padrão

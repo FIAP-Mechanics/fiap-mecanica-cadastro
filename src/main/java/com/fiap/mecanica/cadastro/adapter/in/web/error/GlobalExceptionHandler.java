@@ -8,12 +8,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.List;
 
@@ -93,8 +96,24 @@ public class GlobalExceptionHandler {
                 ));
     }
 
+    @ExceptionHandler({MethodArgumentTypeMismatchException.class, HttpMessageNotReadableException.class})
+    public ResponseEntity<RespostaErro> handleRequisicaoInvalida(Exception ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(new RespostaErro(
+                        List.of(new ErroDetalhe(CodigoErro.VALIDACAO.getCodigo(), "Requisição inválida."))
+                ));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<RespostaErro> handleGeneric(Exception ex) {
+        if (ex instanceof ErrorResponse resposta) {
+            return ResponseEntity
+                    .status(resposta.getStatusCode())
+                    .body(new RespostaErro(
+                            List.of(new ErroDetalhe(CodigoErro.VALIDACAO.getCodigo(), resposta.getBody().getDetail()))
+                    ));
+        }
         LOGGER.error("Erro interno da aplicação", ex);
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
